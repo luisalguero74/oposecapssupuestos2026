@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpoSS · Comunidad de Supuestos — Administrativos SS C1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════════ */
+:root {
+  --indigo:    #1A237E;
+  --indigo-m:  #283593;
+  --indigo-l:  #E8EAF6;
+  --indigo-xl: #F3F4FC;
+  --copper:    #B5451B;
+  --copper-l:  #FBE9E7;
+  --emerald:   #1B6B45;
+  --emerald-l: #E8F5E9;
+  --gold:      #8D6E00;
+  --gold-l:    #FFF8E1;
+  --crimson:   #8B1A2F;
+  --crimson-l: #FCE4EC;
+  --admin:     #4A148C;
+  --admin-l:   #F3E5F5;
+  --admin-m:   #7B1FA2;
+  --slate:     #37474F;
+  --slate-m:   #546E7A;
+  --slate-l:   #90A4AE;
+  --bg:        #F7F6F2;
+  --surface:   #FFFFFF;
+  --surface2:  #FAFAF8;
+  --border:    rgba(26,35,126,0.10);
+  --border-s:  rgba(26,35,126,0.06);
+  --text:      #1C1C2E;
+  --text-m:    #37474F;
+  --text-s:    #78909C;
+  --radius:    10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --shadow-s:  0 1px 4px rgba(26,35,126,0.07);
+  --shadow-m:  0 4px 16px rgba(26,35,126,0.10);
+  --shadow-l:  0 8px 32px rgba(26,35,126,0.13);
+  --font-d:    'Playfair Display', serif;
+  --font-b:    'Source Sans 3', sans-serif;
+  --font-c:    'JetBrains Mono', monospace;
+  --tr:        .18s cubic-bezier(.4,0,.2,1);
+}
+
+/* ═══════════════════════════════════════════════
+   RESET
+═══════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-b);background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:var(--indigo);text-decoration:none}
+button{font-family:var(--font-b);cursor:pointer}
+textarea,input,select{font-family:var(--font-b)}
+
+/* ═══════════════════════════════════════════════
+   LOADING OVERLAY
+═══════════════════════════════════════════════ */
+.loading-overlay{position:fixed;inset:0;background:rgba(26,35,126,0.90);display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:16px;transition:opacity .4s}
+.loading-overlay.hidden{display:none}
+.lo-spinner{width:44px;height:44px;border:3px solid rgba(255,255,255,0.2);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+.lo-text{color:#fff;font-size:14px;opacity:.85;font-family:var(--font-b)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ═══════════════════════════════════════════════
+   AUTH
+═══════════════════════════════════════════════ */
+#auth-screen{min-height:100vh;display:none;align-items:center;justify-content:center;background:linear-gradient(135deg,#1A237E 0%,#283593 40%,#1B6B45 100%);padding:20px;position:relative;overflow:hidden}
+#auth-screen::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 20% 80%,rgba(181,69,27,0.15) 0%,transparent 50%),radial-gradient(circle at 80% 20%,rgba(27,107,69,0.20) 0%,transparent 50%)}
+.auth-card{background:var(--surface);border-radius:var(--radius-xl);padding:40px 36px;width:100%;max-width:420px;box-shadow:0 24px 64px rgba(0,0,0,0.25);position:relative;z-index:1;animation:authIn .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes authIn{from{opacity:0;transform:translateY(20px) scale(.97)}}
+.auth-logo{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.auth-logo-icon{width:52px;height:52px;background:linear-gradient(135deg,var(--indigo),var(--emerald));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;box-shadow:0 4px 12px rgba(26,35,126,0.3)}
+.auth-logo-text .brand{font-family:var(--font-d);font-size:26px;color:var(--text);letter-spacing:-.02em}
+.auth-logo-text .sub{font-size:12px;color:var(--text-s);margin-top:1px}
+.auth-tabs{display:flex;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);margin-bottom:22px}
+.auth-tab{flex:1;padding:9px;font-size:13px;font-weight:500;background:transparent;border:none;color:var(--text-s);transition:var(--tr);cursor:pointer}
+.auth-tab.on{background:var(--indigo);color:#fff}
+.auth-form{display:none}
+.auth-form.on{display:block}
+.auth-field{margin-bottom:14px}
+.auth-field label{display:block;font-size:12px;font-weight:600;color:var(--text-m);margin-bottom:5px;letter-spacing:.04em;text-transform:uppercase}
+.auth-field input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--surface2);color:var(--text);font-size:14px;transition:var(--tr)}
+.auth-field input:focus{outline:none;border-color:var(--indigo);background:var(--surface);box-shadow:0 0 0 3px var(--indigo-l)}
+.auth-field input::placeholder{color:var(--text-s)}
+.auth-btn{width:100%;padding:12px;margin-top:6px;background:linear-gradient(135deg,var(--indigo),var(--indigo-m));color:#fff;border:none;border-radius:var(--radius);font-size:14px;font-weight:600;letter-spacing:.02em;box-shadow:0 4px 12px rgba(26,35,126,0.3);transition:var(--tr)}
+.auth-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(26,35,126,0.35)}
+.auth-err{font-size:12px;color:var(--crimson);margin-top:10px;min-height:18px;text-align:center}
+.auth-divider{text-align:center;font-size:11px;color:var(--text-s);margin:14px 0}
+
+/* ═══════════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════════ */
+#app-screen{display:none;min-height:100vh;flex-direction:column}
+#app-screen.visible{display:flex}
+
+/* ═══════════════════════════════════════════════
+   TOPNAV
+═══════════════════════════════════════════════ */
+.topnav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-s)}
+.nav-brand{display:flex;align-items:center;gap:11px}
+.nav-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--indigo),var(--emerald));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px}
+.nav-title{font-family:var(--font-d);font-size:19px;color:var(--text);letter-spacing:-.02em}
+.nav-sub{font-size:11px;color:var(--text-s)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.nav-user{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:var(--radius);background:var(--indigo-xl);cursor:pointer;transition:var(--tr)}
+.nav-user:hover{background:var(--indigo-l)}
+.nav-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;letter-spacing:.03em;position:relative}
+.admin-crown{position:absolute;top:-6px;right:-6px;font-size:12px;line-height:1}
+.nav-username{font-size:13px;font-weight:500;color:var(--text-m);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-nav-badge{font-size:10px;font-weight:700;background:linear-gradient(135deg,var(--admin),var(--admin-m));color:#fff;padding:2px 8px;border-radius:8px;letter-spacing:.04em}
+.btn-logout{font-size:12px;padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius);background:transparent;color:var(--text-s);transition:var(--tr)}
+.btn-logout:hover{background:var(--crimson-l);color:var(--crimson);border-color:var(--crimson-l)}
+.btn-admin-panel{font-size:12px;padding:6px 14px;border:1.5px solid var(--admin-l);border-radius:var(--radius);background:var(--admin-l);color:var(--admin);font-weight:600;transition:var(--tr);display:none}
+.btn-admin-panel:hover{background:var(--admin);color:#fff;border-color:var(--admin)}
+.is-admin .btn-admin-panel{display:inline-flex;align-items:center;gap:5px}
+
+/* ═══════════════════════════════════════════════
+   ADMIN PANEL MODAL
+═══════════════════════════════════════════════ */
+.modal-overlay{position:fixed;inset:0;background:rgba(10,10,30,0.6);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--surface);border-radius:var(--radius-xl);width:100%;max-width:720px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-l);animation:modalIn .25s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.96)}}
+.modal-head{padding:24px 28px 0;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:16px;position:sticky;top:0;background:var(--surface);z-index:1}
+.modal-title{font-family:var(--font-d);font-size:22px;color:var(--admin);display:flex;align-items:center;gap:10px}
+.modal-close{width:32px;height:32px;border:1px solid var(--border);border-radius:50%;background:transparent;color:var(--text-s);font-size:18px;display:flex;align-items:center;justify-content:center;transition:var(--tr)}
+.modal-close:hover{background:var(--crimson-l);color:var(--crimson);border-color:var(--crimson-l)}
+.modal-body{padding:24px 28px}
+
+/* ADMIN TABS */
+.admin-tabs{display:flex;gap:4px;margin-bottom:24px;border-bottom:2px solid var(--border);padding-bottom:0}
+.atab{padding:9px 18px;font-size:13px;font-weight:500;border:none;background:transparent;color:var(--text-s);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:var(--tr)}
+.atab.on{color:var(--admin);border-bottom-color:var(--admin);font-weight:600}
+.atab:hover:not(.on){color:var(--text)}
+.admin-tab-content{display:none}
+.admin-tab-content.on{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}}
+
+/* STATS GRID ADMIN */
+.admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.adstat{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;text-align:center}
+.adstat .n{font-family:var(--font-d);font-size:28px;font-weight:700;color:var(--admin)}
+.adstat .l{font-size:11px;color:var(--text-s);margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
+
+/* USER TABLE */
+.user-table{width:100%;border-collapse:collapse;font-size:13px}
+.user-table th{text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-s);padding:8px 12px;border-bottom:2px solid var(--border);background:var(--surface2)}
+.user-table td{padding:10px 12px;border-bottom:1px solid var(--border-s);vertical-align:middle}
+.user-table tr:last-child td{border-bottom:none}
+.user-table tr:hover td{background:var(--indigo-xl)}
+.u-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+.u-name{font-weight:500;color:var(--text)}
+.u-email{font-size:12px;color:var(--text-s)}
+.u-badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:8px;display:inline-flex;align-items:center;gap:3px}
+.ub-admin{background:var(--admin-l);color:var(--admin)}
+.ub-member{background:var(--indigo-l);color:var(--indigo)}
+.ub-banned{background:var(--crimson-l);color:var(--crimson)}
+.btn-sm{font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text-m);transition:var(--tr)}
+.btn-sm:hover{background:var(--indigo-l);color:var(--indigo);border-color:var(--indigo-l)}
+.btn-sm.danger:hover{background:var(--crimson-l);color:var(--crimson);border-color:var(--crimson-l)}
+
+/* ACTIVITY LOG */
+.log-list{list-style:none;font-size:13px}
+.log-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-s);align-items:flex-start}
+.log-item:last-child{border-bottom:none}
+.log-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.log-li{background:var(--indigo-l)}
+.log-le{background:var(--emerald-l)}
+.log-la{background:var(--gold-l)}
+.log-ld{background:var(--crimson-l)}
+.log-text{flex:1;line-height:1.4}
+.log-time{font-family:var(--font-c);font-size:10px;color:var(--text-s);flex-shrink:0;margin-top:3px}
+
+/* CONFIG FORM */
+.config-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border-s)}
+.config-row:last-child{border-bottom:none}
+.config-label{font-size:13px;font-weight:500;color:var(--text)}
+.config-desc{font-size:12px;color:var(--text-s);margin-top:2px}
+.toggle{position:relative;width:42px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-slider{position:absolute;inset:0;background:var(--slate-l);border-radius:12px;transition:var(--tr);cursor:pointer}
+.toggle-slider::before{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;bottom:3px;left:3px;transition:var(--tr);box-shadow:0 1px 3px rgba(0,0,0,0.2)}
+.toggle input:checked+.toggle-slider{background:var(--emerald)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(18px)}
+
+/* ═══════════════════════════════════════════════
+   MAIN LAYOUT
+═══════════════════════════════════════════════ */
+.app-body{flex:1;max-width:920px;margin:0 auto;width:100%;padding:28px 20px 60px}
+
+/* STATS BAR */
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-s);transition:var(--tr)}
+.stat-card:hover{box-shadow:var(--shadow-m);transform:translateY(-1px)}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.si-indigo{background:var(--indigo-l);color:var(--indigo)}
+.si-emerald{background:var(--emerald-l);color:var(--emerald)}
+.si-copper{background:var(--copper-l);color:var(--copper)}
+.si-gold{background:var(--gold-l);color:var(--gold)}
+.stat-data .n{font-family:var(--font-d);font-size:26px;font-weight:700;color:var(--text);line-height:1}
+.stat-data .l{font-size:11px;color:var(--text-s);margin-top:3px;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+
+/* TOOLBAR */
+.toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.search-box{flex:1;min-width:200px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:8px 14px;box-shadow:var(--shadow-s);transition:var(--tr)}
+.search-box:focus-within{border-color:var(--indigo);box-shadow:0 0 0 3px var(--indigo-l)}
+.search-box input{border:none;background:transparent;color:var(--text);font-size:13px;flex:1;outline:none}
+.search-box input::placeholder{color:var(--text-s)}
+.filter-chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:7px 16px;border-radius:20px;font-size:12px;font-weight:500;border:1.5px solid var(--border);background:var(--surface);color:var(--text-s);cursor:pointer;transition:var(--tr)}
+.chip:hover{border-color:var(--indigo);color:var(--indigo)}
+.chip.on{background:var(--indigo);border-color:var(--indigo);color:#fff;box-shadow:0 2px 8px rgba(26,35,126,0.25)}
+.btn-new{padding:9px 18px;border-radius:var(--radius);background:linear-gradient(135deg,var(--indigo),var(--indigo-m));color:#fff;border:none;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(26,35,126,0.25);transition:var(--tr);white-space:nowrap}
+.btn-new:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(26,35,126,0.3)}
+
+/* FORM PANEL */
+.form-panel{background:var(--surface);border:2px solid var(--indigo);border-radius:var(--radius-lg);padding:24px;margin-bottom:20px;box-shadow:var(--shadow-m);display:none;animation:slideDown .25s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}}
+.form-panel.open{display:block}
+.form-panel-title{font-family:var(--font-d);font-size:20px;color:var(--indigo);margin-bottom:18px;display:flex;align-items:center;gap:9px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:520px){.form-row{grid-template-columns:1fr}}
+.form-field label{display:block;font-size:11px;font-weight:600;color:var(--text-m);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+.form-field input,.form-field select,.form-field textarea{width:100%;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--surface2);color:var(--text);font-size:13px;transition:var(--tr)}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{outline:none;border-color:var(--indigo);background:var(--surface);box-shadow:0 0 0 3px var(--indigo-l)}
+.form-field-full{margin-bottom:12px}
+.form-field-full label{display:block;font-size:11px;font-weight:600;color:var(--text-m);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+.form-field-full textarea{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--surface2);color:var(--text);font-size:13px;line-height:1.7;resize:vertical;min-height:130px;transition:var(--tr)}
+.form-field-full textarea:focus{outline:none;border-color:var(--indigo);background:var(--surface);box-shadow:0 0 0 3px var(--indigo-l)}
+.form-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+.btn-cancel{padding:9px 18px;border:1.5px solid var(--border);border-radius:var(--radius);background:transparent;color:var(--text-m);font-size:13px;font-weight:500;transition:var(--tr)}
+.btn-cancel:hover{border-color:var(--slate);color:var(--text)}
+.btn-save{padding:9px 22px;border:none;border-radius:var(--radius);background:linear-gradient(135deg,var(--indigo),var(--indigo-m));color:#fff;font-size:13px;font-weight:600;box-shadow:0 3px 10px rgba(26,35,126,0.25);transition:var(--tr);display:flex;align-items:center;gap:6px}
+.btn-save:hover{transform:translateY(-1px)}
+
+/* SUPUESTO CARD */
+.s-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:14px;box-shadow:var(--shadow-s);overflow:hidden;transition:box-shadow var(--tr)}
+.s-card:hover{box-shadow:var(--shadow-m)}
+.s-head{padding:16px 20px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;user-select:none;transition:background var(--tr)}
+.s-head:hover{background:var(--indigo-xl)}
+.s-head-main{flex:1;min-width:0}
+.s-pills{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:7px}
+.pill-num{font-family:var(--font-c);font-size:10px;font-weight:500;padding:2px 9px;border-radius:8px;background:var(--indigo-l);color:var(--indigo);letter-spacing:.06em}
+.pill-estado{font-size:11px;font-weight:500;padding:2px 9px;border-radius:8px}
+.pe-p{background:var(--gold-l);color:var(--gold)}
+.pe-d{background:var(--copper-l);color:var(--copper)}
+.pe-r{background:var(--emerald-l);color:var(--emerald)}
+.s-title{font-size:14px;font-weight:600;color:var(--text);line-height:1.4;margin-bottom:6px}
+.s-meta{display:flex;gap:14px;flex-wrap:wrap}
+.meta-item{font-size:12px;color:var(--text-s)}
+.s-chevron{font-size:18px;color:var(--text-s);transition:transform var(--tr);flex-shrink:0;margin-top:3px}
+.s-chevron.open{transform:rotate(180deg)}
+
+/* BODY */
+.s-body{display:none;border-top:1px solid var(--border-s)}
+.s-body.open{display:block;animation:bodyOpen .2s ease}
+@keyframes bodyOpen{from{opacity:0}}
+.enunciado-block{margin:16px 20px 14px;background:var(--indigo-xl);border-left:3px solid var(--indigo);padding:13px 16px;border-radius:0 var(--radius) var(--radius) 0}
+.enunc-lbl{font-size:10px;font-weight:700;color:var(--indigo);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.enunc-txt{font-size:13px;color:var(--text-m);line-height:1.7;white-space:pre-wrap}
+.tags-row{display:flex;gap:5px;flex-wrap:wrap;padding:0 20px 14px}
+.tag{font-size:11px;background:var(--indigo-l);color:var(--indigo);padding:2px 9px;border-radius:10px}
+.sep{height:1px;background:var(--border-s);margin:4px 20px}
+
+/* THREAD */
+.thread-section{padding:14px 20px}
+.thread-title{font-size:11px;font-weight:700;color:var(--text-s);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
+
+/* APORTACIÓN */
+.aport-item{display:flex;gap:10px;margin-bottom:18px}
+.aport-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.15);position:relative}
+.aport-crown{position:absolute;top:-6px;right:-6px;font-size:11px;line-height:1}
+.aport-bubble{flex:1;min-width:0}
+.aport-meta{display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap}
+.aport-name{font-size:12px;font-weight:600;color:var(--text-m)}
+.aport-admin-badge{font-size:10px;font-weight:600;background:var(--admin-l);color:var(--admin);padding:1px 6px;border-radius:6px}
+.aport-time{font-size:11px;color:var(--text-s)}
+.aport-badge{font-size:10px;padding:1px 7px;border-radius:8px;font-weight:500}
+.ab-ok{background:var(--emerald-l);color:var(--emerald)}
+.ab-parcial{background:var(--gold-l);color:var(--gold)}
+.aport-text{background:var(--surface2);border:1px solid var(--border-s);border-radius:4px 12px 12px 12px;padding:10px 14px;font-size:13px;color:var(--text);line-height:1.65;white-space:pre-wrap}
+.aport-text.is-ok{border-left:3px solid var(--emerald)}
+.aport-text.is-parcial{border-left:3px solid var(--gold)}
+.aport-actions-row{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.btn-tiny{font-size:11px;color:var(--text-s);background:none;border:none;padding:2px 4px;display:flex;align-items:center;gap:3px;cursor:pointer;transition:var(--tr)}
+.btn-tiny:hover{color:var(--indigo)}
+.btn-tiny.ok:hover{color:var(--emerald)}
+.btn-tiny.parcial:hover{color:var(--gold)}
+.btn-tiny.del:hover{color:var(--crimson)}
+
+/* NESTED REPLIES */
+.replies-thread{margin:8px 0 0 44px;border-left:2px solid var(--indigo-l);padding-left:12px}
+.reply-item{display:flex;gap:8px;margin-bottom:10px}
+.reply-avatar{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+.reply-meta{font-size:11px;color:var(--text-s);margin-bottom:3px}
+.reply-name{font-weight:600;color:var(--text-m)}
+.reply-text{font-size:12px;color:var(--text-m);line-height:1.55;white-space:pre-wrap}
+
+/* COMPOSE */
+.compose-area{padding:0 20px 16px}
+.compose-label{font-size:11px;font-weight:700;color:var(--text-s);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.compose-reply-hint{font-size:12px;background:var(--indigo-l);color:var(--indigo);padding:5px 12px;border-radius:var(--radius);margin-bottom:8px;display:none;align-items:center;justify-content:space-between}
+.compose-reply-hint.visible{display:flex}
+.cancel-reply{background:none;border:none;color:var(--indigo);font-size:16px;cursor:pointer;padding:0;line-height:1}
+.compose-box{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:12px 16px;transition:var(--tr);box-shadow:var(--shadow-s)}
+.compose-box:focus-within{border-color:var(--indigo);box-shadow:0 0 0 3px var(--indigo-l)}
+.compose-box textarea{width:100%;border:none;background:transparent;color:var(--text);font-size:13px;line-height:1.65;resize:none;outline:none;min-height:72px;max-height:300px}
+.compose-box textarea::placeholder{color:var(--text-s)}
+.compose-footer{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--border-s);flex-wrap:wrap;gap:8px}
+.char-count{font-family:var(--font-c);font-size:11px;color:var(--text-s)}
+.char-count.warn{color:var(--copper)}
+.btn-send{padding:8px 18px;border:none;border-radius:var(--radius);background:linear-gradient(135deg,var(--indigo),var(--indigo-m));color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(26,35,126,0.2);transition:var(--tr)}
+.btn-send:hover{transform:translateY(-1px)}
+
+/* IA BLOCK */
+.ia-section{padding:0 20px 16px}
+.ia-block{background:linear-gradient(135deg,var(--emerald-l),rgba(27,107,69,0.04));border:1px solid rgba(27,107,69,0.2);border-radius:var(--radius-lg);padding:16px 18px}
+.ia-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.ia-badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;background:var(--emerald);color:#fff;padding:3px 9px;border-radius:8px}
+.ia-model{font-size:11px;color:var(--emerald)}
+.ia-text{font-size:13px;color:var(--text-m);line-height:1.75}
+.ia-text strong{color:var(--text);font-weight:600}
+.ia-loading{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--emerald);font-style:italic}
+.ia-spinner{width:16px;height:16px;border:2px solid rgba(27,107,69,0.2);border-top-color:var(--emerald);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+
+/* CARD ACTIONS */
+.card-actions-bar{display:flex;gap:8px;padding:12px 20px 16px;flex-wrap:wrap;border-top:1px solid var(--border-s);background:var(--surface2)}
+.btn-action{padding:7px 14px;border-radius:var(--radius);font-size:12px;font-weight:500;border:1.5px solid var(--border);background:var(--surface);color:var(--text-m);display:flex;align-items:center;gap:5px;transition:var(--tr)}
+.btn-action:hover{background:var(--indigo-l);border-color:var(--indigo);color:var(--indigo)}
+.btn-action.green:hover{background:var(--emerald-l);border-color:var(--emerald);color:var(--emerald)}
+.btn-action.danger:hover{background:var(--crimson-l);border-color:var(--crimson-l);color:var(--crimson)}
+.btn-action.wa:hover{background:#E8F5E9;border-color:#4CAF50;color:#2E7D32}
+.btn-action.admin-only{border-color:var(--admin-l);background:var(--admin-l);color:var(--admin)}
+.btn-action.admin-only:hover{background:var(--admin);color:#fff;border-color:var(--admin)}
+.btn-action:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+.btn-action.ia-active{background:var(--emerald-l);border-color:var(--emerald);color:var(--emerald)}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-s)}
+.empty-state .big-icon{font-size:48px;margin-bottom:14px;opacity:.4}
+.empty-state p{font-size:14px}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--text);color:#fff;font-size:13px;padding:11px 22px;border-radius:100px;opacity:0;transition:all .3s;pointer-events:none;z-index:9998;box-shadow:0 4px 16px rgba(0,0,0,0.2);white-space:nowrap;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:var(--emerald)}
+.toast.err{background:var(--crimson)}
+
+/* ONLINE */
+.online-dot{width:7px;height:7px;border-radius:50%;background:#4CAF50;display:inline-block;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.4}}
+.active-badge{font-size:11px;color:var(--emerald);background:var(--emerald-l);padding:3px 9px;border-radius:10px;display:flex;align-items:center;gap:5px}
+
+/* MOBILE */
+@media(max-width:600px){
+  .stats-bar{grid-template-columns:1fr 1fr}
+  .topnav{padding:0 14px}
+  .app-body{padding:16px 12px 60px}
+  .nav-username{display:none}
+  .admin-nav-badge{display:none}
+  .admin-stats{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading">
+  <div class="lo-spinner"></div>
+  <div class="lo-text">Conectando con la comunidad OpoSS…</div>
+</div>
+
+<!-- ══════════════ AUTH ══════════════ -->
+<div id="auth-screen" style="display:none">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">⚖️</div>
+      <div class="auth-logo-text">
+        <div class="brand">OpoSS</div>
+        <div class="sub">Supuestos · Administrativos SS C1 · Comunidad</div>
+      </div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab on" onclick="showTab('login')">Entrar</button>
+      <button class="auth-tab" onclick="showTab('register')">Registrarse</button>
+    </div>
+    <div class="auth-form on" id="tab-login">
+      <div class="auth-field"><label>Correo electrónico</label><input type="email" id="l-email" placeholder="tu@email.com" autocomplete="email"></div>
+      <div class="auth-field"><label>Contraseña</label><input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password"></div>
+      <button class="auth-btn" onclick="doLogin()">Entrar a la comunidad →</button>
+      <div class="auth-err" id="l-err"></div>
+    </div>
+    <div class="auth-form" id="tab-register">
+      <div class="auth-field"><label>Nombre completo</label><input type="text" id="r-name" placeholder="Ej. Marta González" autocomplete="name"></div>
+      <div class="auth-field"><label>Correo electrónico</label><input type="email" id="r-email" placeholder="tu@email.com" autocomplete="email"></div>
+      <div class="auth-field"><label>Contraseña (mínimo 6 caracteres)</label><input type="password" id="r-pass" placeholder="••••••••" autocomplete="new-password"></div>
+      <button class="auth-btn" onclick="doRegister()">Crear cuenta →</button>
+      <div class="auth-err" id="r-err"></div>
+    </div>
+    <div class="auth-divider">Acceso exclusivo · Grupo de estudio C1 SS 2026</div>
+  </div>
+</div>
+
+<!-- ══════════════ APP ══════════════ -->
+<div id="app-screen">
+  <nav class="topnav">
+    <div class="nav-brand">
+      <div class="nav-icon">⚖️</div>
+      <div>
+        <div class="nav-title">OpoSS</div>
+        <div class="nav-sub">Supuestos prácticos · SS C1</div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <div class="active-badge"><span class="online-dot"></span><span id="online-count">—</span></div>
+      <div class="nav-user">
+        <div class="nav-avatar" id="nav-avatar" style="background:var(--indigo)">??
+          <span class="admin-crown" id="nav-crown" style="display:none">👑</span>
+        </div>
+        <span class="nav-username" id="nav-username">—</span>
+        <span class="admin-nav-badge" id="admin-nav-badge" style="display:none">ADMIN</span>
+      </div>
+      <button class="btn-admin-panel" id="btn-admin-panel" onclick="openAdminPanel()" style="display:none">👑 Panel admin</button>
+      <button class="btn-logout" onclick="doLogout()">Salir</button>
+    </div>
+  </nav>
+
+  <div class="app-body">
+    <div class="stats-bar">
+      <div class="stat-card"><div class="stat-icon si-indigo">📋</div><div class="stat-data"><div class="n" id="st-total">0</div><div class="l">Supuestos</div></div></div>
+      <div class="stat-card"><div class="stat-icon si-copper">💬</div><div class="stat-data"><div class="n" id="st-aportes">0</div><div class="l">Aportaciones</div></div></div>
+      <div class="stat-card"><div class="stat-icon si-emerald">🤖</div><div class="stat-data"><div class="n" id="st-ia">0</div><div class="l">Resueltos IA</div></div></div>
+      <div class="stat-card"><div class="stat-icon si-gold">👥</div><div class="stat-data"><div class="n" id="st-users">0</div><div class="l">Participantes</div></div></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="search" id="buscador" placeholder="Buscar supuestos, temas, etiquetas…" oninput="renderLista()">
+      </div>
+      <div class="filter-chips">
+        <button class="chip on" onclick="setFiltro(this,'todos')">Todos</button>
+        <button class="chip" onclick="setFiltro(this,'pendiente')">Pendientes</button>
+        <button class="chip" onclick="setFiltro(this,'debate')">En debate</button>
+        <button class="chip" onclick="setFiltro(this,'resuelto')">Resueltos</button>
+      </div>
+      <button class="btn-new" onclick="toggleForm()">＋ Nuevo supuesto</button>
+    </div>
+
+    <div class="form-panel" id="form-panel">
+      <div class="form-panel-title">📄 Proponer nuevo supuesto</div>
+      <div class="form-row">
+        <div class="form-field"><label>Título *</label><input id="f-titulo" placeholder="Descripción breve y precisa" maxlength="150"></div>
+        <div class="form-field"><label>Materia *</label>
+          <select id="f-tema">
+            <option value="">— Selecciona —</option>
+            <option>Incapacidad temporal</option><option>Incapacidad permanente</option>
+            <option>Jubilación</option><option>Jubilación anticipada</option>
+            <option>Viudedad y orfandad</option><option>RETA</option>
+            <option>Cotización</option><option>Prestaciones familiares</option>
+            <option>Desempleo</option><option>Nacimiento y cuidado de menor</option>
+            <option>Afiliación y encuadramiento</option><option>Muerte y supervivencia</option>
+            <option>Accidente de trabajo</option><option>Enfermedad profesional</option>
+            <option>Recargos y sanciones</option><option>IMV</option>
+            <option>PNC</option><option>RETM / REMC</option>
+            <option>Procedimiento administrativo</option><option>Otro</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field-full"><label>Enunciado completo *</label>
+        <textarea id="f-enunciado" placeholder="Escribe el enunciado completo con todos los datos: fechas, bases de cotización, situaciones laborales, vínculos familiares, períodos cotizados…"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Etiquetas (separadas por comas)</label><input id="f-tags" placeholder="Ej. art.222, BR, LGSS, pensión"></div>
+        <div class="form-field"><label>Dificultad</label>
+          <select id="f-dif"><option value="media">🟡 Media</option><option value="basica">🟢 Básica</option><option value="alta">🔴 Alta</option><option value="examen">⭐ Tipo examen</option></select>
+        </div>
+      </div>
+      <div class="form-footer">
+        <button class="btn-cancel" onclick="toggleForm()">Cancelar</button>
+        <button class="btn-save" onclick="guardarSupuesto()">✓ Publicar supuesto</button>
+      </div>
+    </div>
+
+    <div id="lista" role="list"></div>
+  </div>
+</div>
+
+<!-- ══════════════ ADMIN PANEL MODAL ══════════════ -->
+<div class="modal-overlay" id="admin-modal" onclick="closeAdminOnBg(event)">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">👑 Panel de Administración</div>
+      <button class="modal-close" onclick="closeAdminPanel()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="admin-tabs">
+        <button class="atab on" onclick="showAdminTab('resumen')">📊 Resumen</button>
+        <button class="atab" onclick="showAdminTab('usuarios')">👥 Usuarios</button>
+        <button class="atab" onclick="showAdminTab('actividad')">📋 Actividad</button>
+        <button class="atab" onclick="showAdminTab('config')">⚙️ Config</button>
+      </div>
+
+      <!-- RESUMEN -->
+      <div class="admin-tab-content on" id="atab-resumen">
+        <div class="admin-stats">
+          <div class="adstat"><div class="n" id="ad-total">0</div><div class="l">Supuestos</div></div>
+          <div class="adstat"><div class="n" id="ad-aportes">0</div><div class="l">Aportaciones</div></div>
+          <div class="adstat"><div class="n" id="ad-ia">0</div><div class="l">Resueltos IA</div></div>
+          <div class="adstat"><div class="n" id="ad-users">0</div><div class="l">Miembros</div></div>
+          <div class="adstat"><div class="n" id="ad-pendientes">0</div><div class="l">Pendientes</div></div>
+          <div class="adstat"><div class="n" id="ad-resueltos">0</div><div class="l">Resueltos</div></div>
+        </div>
+        <p style="font-size:13px;color:var(--text-s);margin-top:8px">
+          Comunidad activa · OpoSS C1 SS 2026 · Administrador: <strong>Luis Enrique Algueró Martín</strong>
+        </p>
+      </div>
+
+      <!-- USUARIOS -->
+      <div class="admin-tab-content" id="atab-usuarios">
+        <div style="overflow-x:auto">
+          <table class="user-table" id="users-table">
+            <thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Registro</th><th>Acciones</th></tr></thead>
+            <tbody id="users-tbody"><tr><td colspan="5" style="text-align:center;color:var(--text-s);padding:20px">Cargando…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ACTIVIDAD -->
+      <div class="admin-tab-content" id="atab-actividad">
+        <ul class="log-list" id="log-list">
+          <li style="color:var(--text-s);font-size:13px;padding:12px 0">Cargando actividad reciente…</li>
+        </ul>
+      </div>
+
+      <!-- CONFIG -->
+      <div class="admin-tab-content" id="atab-config">
+        <div class="config-row">
+          <div><div class="config-label">Registro abierto</div><div class="config-desc">Permitir que nuevos miembros se registren</div></div>
+          <label class="toggle"><input type="checkbox" id="cfg-registro" checked onchange="saveConfig()"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="config-row">
+          <div><div class="config-label">Resolución IA pública</div><div class="config-desc">Cualquier miembro puede solicitar resolución IA</div></div>
+          <label class="toggle"><input type="checkbox" id="cfg-ia" checked onchange="saveConfig()"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="config-row">
+          <div><div class="config-label">Compartir WhatsApp</div><div class="config-desc">Mostrar botón de compartir en supuestos</div></div>
+          <label class="toggle"><input type="checkbox" id="cfg-wa" checked onchange="saveConfig()"><span class="toggle-slider"></span></label>
+        </div>
+        <div style="margin-top:20px;padding:14px;background:var(--admin-l);border-radius:var(--radius);font-size:13px;color:var(--admin)">
+          <strong>Tu UID de administrador:</strong><br>
+          <code id="admin-uid-display" style="font-family:var(--font-c);font-size:11px;word-break:break-all;display:block;margin-top:6px">—</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════ FIREBASE JS ══════════════ -->
+<script type="module">
+import { initializeApp }       from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile }
+                                from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getDatabase, ref, push, set, get, update, remove, onValue, serverTimestamp }
+                                from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+/* ── CONFIG ── */
+const FB = {
+  apiKey:"AIzaSyC5Y04V0Va8M3CfmSSq_D6Q5xk2u6QpD6k",
+  authDomain:"oposecapsupuestos.firebaseapp.com",
+  databaseURL:"https://oposecapsupuestos-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"oposecapsupuestos",
+  storageBucket:"oposecapsupuestos.firebasestorage.app",
+  messagingSenderId:"38942710858",
+  appId:"1:38942710858:web:aa1565c9cce9476bae1ab3"
+};
+const app  = initializeApp(FB);
+const auth = getAuth(app);
+const db   = getDatabase(app);
+
+/* ── STATE ── */
+let currentUser = null;
+let isAdmin     = false;
+let datos       = [];
+let usuarios    = {};
+let config      = { registro:true, ia:true, wa:true };
+let filtro      = 'todos';
+let replyTarget = {};
+let dbUnsub     = null;
+
+/* ── HELPERS ── */
+const COLORS = ['#1A237E','#B5451B','#1B6B45','#7B3F00','#5C1A1A','#004D40','#4A148C','#006064'];
+const colorFor  = s => { let h=0; for(const c of String(s)) h=(h*31+c.charCodeAt(0))%COLORS.length; return COLORS[h]; };
+const initialsFor = n => (n||'?').split(' ').filter(Boolean).map(w=>w[0]).join('').toUpperCase().slice(0,2)||'??';
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmtHora = () => new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+const fmtFecha = () => new Date().toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
+
+window.toast = (msg, type='') => {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast'+(type?' '+type:'');
+  void t.offsetWidth; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+};
+
+/* ══════════════════════════════════════════
+   AUTH
+══════════════════════════════════════════ */
+window.showTab = tab => {
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('on',tab==='login'?i===0:i===1));
+  document.getElementById('tab-login').classList.toggle('on', tab==='login');
+  document.getElementById('tab-register').classList.toggle('on', tab==='register');
+};
+
+window.doLogin = async () => {
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  document.getElementById('l-err').textContent = '';
+  if (!email||!pass){ document.getElementById('l-err').textContent='Completa todos los campos.'; return; }
+  try { await signInWithEmailAndPassword(auth,email,pass); }
+  catch(e){
+    const M={'auth/user-not-found':'Usuario no encontrado.','auth/wrong-password':'Contraseña incorrecta.',
+             'auth/invalid-credential':'Credenciales no válidas.','auth/too-many-requests':'Demasiados intentos. Espera.'};
+    document.getElementById('l-err').textContent = M[e.code]||'Error al entrar.';
+  }
+};
+
+window.doRegister = async () => {
+  const name  = document.getElementById('r-name').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const pass  = document.getElementById('r-pass').value;
+  document.getElementById('r-err').textContent = '';
+  if(!name||!email||!pass){ document.getElementById('r-err').textContent='Completa todos los campos.'; return; }
+  if(pass.length<6){ document.getElementById('r-err').textContent='La contraseña debe tener al menos 6 caracteres.'; return; }
+  try {
+    const cred = await createUserWithEmailAndPassword(auth,email,pass);
+    await updateProfile(cred.user,{displayName:name});
+    await set(ref(db,'usuarios/'+cred.user.uid),{
+      nombre:name, email, color:colorFor(name),
+      rol:'miembro', activo:true, creadoEn:Date.now()
+    });
+    await logActivity('registro', `${name} se ha unido a la comunidad`);
+  } catch(e){
+    const M={'auth/email-already-in-use':'Ese correo ya está registrado.','auth/invalid-email':'Correo no válido.','auth/weak-password':'Contraseña débil.'};
+    document.getElementById('r-err').textContent = M[e.code]||'Error al registrarse.';
+  }
+};
+
+window.doLogout = async () => {
+  if(dbUnsub) dbUnsub();
+  await signOut(auth);
+};
+
+/* ── AUTH STATE ── */
+onAuthStateChanged(auth, async user => {
+  document.getElementById('loading').classList.add('hidden');
+  if(user){
+    currentUser = user;
+    const snap = await get(ref(db,'usuarios/'+user.uid));
+    const uData = snap.val()||{};
+    const nombre = user.displayName || uData.nombre || user.email.split('@')[0];
+    const color  = uData.color || colorFor(nombre);
+
+    // Check admin node
+    const adminSnap = await get(ref(db,'admins/'+user.uid));
+    isAdmin = adminSnap.exists() && adminSnap.val()===true;
+
+    // Update nav
+    const av = document.getElementById('nav-avatar');
+    av.childNodes[0].textContent = initialsFor(nombre);
+    av.style.background = isAdmin ? 'linear-gradient(135deg,var(--admin),var(--admin-m))' : color;
+    document.getElementById('nav-crown').style.display = isAdmin ? 'inline' : 'none';
+    document.getElementById('nav-username').textContent = nombre;
+    document.getElementById('admin-nav-badge').style.display = isAdmin ? 'inline-flex' : 'none';
+    document.getElementById('btn-admin-panel').style.display = isAdmin ? 'inline-flex' : 'none';
+    document.getElementById('admin-uid-display').textContent = user.uid;
+
+    // Show body class for admin CSS
+    if(isAdmin) document.getElementById('app-screen').classList.add('is-admin');
+
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('app-screen').classList.add('visible');
+
+    initRealtime();
+    loadConfig();
+  } else {
+    currentUser=null; isAdmin=false; datos=[];
+    document.getElementById('auth-screen').style.display = 'flex';
+    document.getElementById('app-screen').classList.remove('visible','is-admin');
+    if(dbUnsub) dbUnsub();
+  }
+});
+
+/* ══════════════════════════════════════════
+   REALTIME
+══════════════════════════════════════════ */
+function initRealtime(){
+  dbUnsub = onValue(ref(db,'supuestos'), snap=>{
+    datos=[];
+    snap.forEach(child=>{
+      const d=child.val(); d._key=child.key;
+      if(d.aportaciones){
+        const arr=[];
+        Object.entries(d.aportaciones).forEach(([k,v])=>{
+          v._key=k;
+          if(v.replies){ const ra=[]; Object.entries(v.replies).forEach(([rk,rv])=>{rv._key=rk;ra.push(rv);}); ra.sort((a,b)=>(a.ts||0)-(b.ts||0)); v.replies=ra; }
+          else v.replies=[];
+          arr.push(v);
+        });
+        arr.sort((a,b)=>(a.ts||0)-(b.ts||0));
+        d.aportaciones=arr;
+      } else d.aportaciones=[];
+      datos.push(d);
+    });
+    datos.sort((a,b)=>(b.ts||0)-(a.ts||0));
+    renderLista(); updateStats();
+  });
+
+  // Load users for count
+  onValue(ref(db,'usuarios'), snap=>{
+    usuarios={};
+    if(snap.exists()) snap.forEach(c=>{ usuarios[c.key]=c.val(); });
+    const n=Object.keys(usuarios).length;
+    document.getElementById('st-users').textContent=n;
+    document.getElementById('online-count').textContent=n+' participante'+(n!==1?'s':'');
+  });
+}
+
+async function logActivity(tipo, texto){
+  await push(ref(db,'actividad'),{ tipo, texto, ts:Date.now(), hora:fmtHora() });
+}
+
+async function loadConfig(){
+  const snap=await get(ref(db,'config'));
+  if(snap.exists()) Object.assign(config, snap.val());
+}
+
+window.saveConfig = async () => {
+  config={
+    registro: document.getElementById('cfg-registro').checked,
+    ia:       document.getElementById('cfg-ia').checked,
+    wa:       document.getElementById('cfg-wa').checked
+  };
+  await set(ref(db,'config'),config);
+  toast('Configuración guardada','ok');
+};
+
+/* ══════════════════════════════════════════
+   ADMIN PANEL
+══════════════════════════════════════════ */
+window.openAdminPanel = async () => {
+  if(!isAdmin){ toast('Acceso denegado','err'); return; }
+  document.getElementById('admin-modal').classList.add('open');
+  showAdminTab('resumen');
+  refreshAdminData();
+};
+window.closeAdminPanel = () => document.getElementById('admin-modal').classList.remove('open');
+window.closeAdminOnBg  = e => { if(e.target===document.getElementById('admin-modal')) closeAdminPanel(); };
+
+window.showAdminTab = tab => {
+  document.querySelectorAll('.atab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.admin-tab-content').forEach(t=>t.classList.remove('on'));
+  event.currentTarget?.classList?.add('on');
+  document.querySelectorAll('.atab').forEach(t=>{ if(t.getAttribute('onclick')?.includes(tab)) t.classList.add('on'); });
+  document.getElementById('atab-'+tab)?.classList.add('on');
+  if(tab==='usuarios') renderUsersTable();
+  if(tab==='actividad') renderActivity();
+  if(tab==='config'){ loadConfigUI(); }
+};
+
+function refreshAdminData(){
+  document.getElementById('ad-total').textContent     = datos.length;
+  document.getElementById('ad-aportes').textContent   = datos.reduce((a,d)=>a+(d.aportaciones?.length||0),0);
+  document.getElementById('ad-ia').textContent        = datos.filter(d=>d.ia).length;
+  document.getElementById('ad-users').textContent     = Object.keys(usuarios).length;
+  document.getElementById('ad-pendientes').textContent= datos.filter(d=>d.estado==='pendiente').length;
+  document.getElementById('ad-resueltos').textContent = datos.filter(d=>d.estado==='resuelto').length;
+}
+
+function renderUsersTable(){
+  const tbody = document.getElementById('users-tbody');
+  const entries = Object.entries(usuarios);
+  if(!entries.length){ tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--text-s);padding:20px">Sin miembros aún</td></tr>'; return; }
+  tbody.innerHTML = entries.map(([uid,u])=>{
+    const inits = initialsFor(u.nombre||u.email||'?');
+    const color = u.color||colorFor(u.nombre||'');
+    const isAdm = uid===currentUser.uid || u.rol==='admin';
+    const banned = u.activo===false;
+    return `<tr>
+      <td style="display:flex;align-items:center;gap:8px;min-width:140px">
+        <div class="u-avatar" style="background:${color}">${inits}</div>
+        <div><div class="u-name">${esc(u.nombre||'—')}</div></div>
+      </td>
+      <td><div class="u-email">${esc(u.email||'—')}</div></td>
+      <td><span class="u-badge ${isAdm?'ub-admin':banned?'ub-banned':'ub-member'}">${isAdm?'👑 Admin':banned?'🚫 Bloqueado':'👤 Miembro'}</span></td>
+      <td style="font-size:12px;color:var(--text-s)">${u.creadoEn?new Date(u.creadoEn).toLocaleDateString('es-ES'):'—'}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        ${!isAdm && !banned ? `<button class="btn-sm danger" onclick="toggleBan('${uid}',true)">🚫 Bloquear</button>` : ''}
+        ${!isAdm && banned  ? `<button class="btn-sm" onclick="toggleBan('${uid}',false)">✓ Activar</button>` : ''}
+        ${!isAdm ? `<button class="btn-sm" onclick="makeAdmin('${uid}','${esc(u.nombre||'')}')">👑 Admin</button>` : '<span style="font-size:11px;color:var(--admin)">Administrador</span>'}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function renderActivity(){
+  const snap = await get(ref(db,'actividad'));
+  const ul = document.getElementById('log-list');
+  if(!snap.exists()){ ul.innerHTML='<li style="color:var(--text-s);font-size:13px;padding:12px 0">Sin actividad registrada aún</li>'; return; }
+  const items=[]; snap.forEach(c=>items.push(c.val())); items.sort((a,b)=>(b.ts||0)-(a.ts||0));
+  const iconMap={ registro:'log-li', aportacion:'log-le', supuesto:'log-la', eliminado:'log-ld' };
+  const emojiMap={ registro:'👤', aportacion:'💬', supuesto:'📋', eliminado:'🗑' };
+  ul.innerHTML = items.slice(0,30).map(i=>`
+    <li class="log-item">
+      <div class="log-icon ${iconMap[i.tipo]||'log-la'}">${emojiMap[i.tipo]||'📌'}</div>
+      <div class="log-text">${esc(i.texto)}</div>
+      <div class="log-time">${i.hora||''}</div>
+    </li>`).join('');
+}
+
+function loadConfigUI(){
+  document.getElementById('cfg-registro').checked = config.registro!==false;
+  document.getElementById('cfg-ia').checked       = config.ia!==false;
+  document.getElementById('cfg-wa').checked       = config.wa!==false;
+}
+
+window.toggleBan = async (uid, ban) => {
+  await update(ref(db,'usuarios/'+uid),{ activo:!ban });
+  await logActivity('ban', ban ? `Usuario bloqueado (${uid})` : `Usuario reactivado (${uid})`);
+  toast(ban?'Usuario bloqueado':'Usuario reactivado','ok');
+  renderUsersTable();
+};
+
+window.makeAdmin = async (uid, nombre) => {
+  if(!confirm(`¿Dar permisos de administrador a ${nombre}? Esta acción le dará acceso completo al panel admin.`)) return;
+  await set(ref(db,'admins/'+uid), true);
+  await update(ref(db,'usuarios/'+uid),{ rol:'admin' });
+  await logActivity('admin', `${nombre} ha sido nombrado administrador`);
+  toast(`${nombre} ahora es administrador ✓`, 'ok');
+  renderUsersTable();
+};
+
+/* ══════════════════════════════════════════
+   SUPUESTOS ACTIONS
+══════════════════════════════════════════ */
+window.toggleForm = () => {
+  const p=document.getElementById('form-panel');
+  p.classList.toggle('open');
+  if(p.classList.contains('open')) document.getElementById('f-titulo').focus();
+};
+
+window.guardarSupuesto = async () => {
+  const titulo    = document.getElementById('f-titulo').value.trim();
+  const enunciado = document.getElementById('f-enunciado').value.trim();
+  const tema      = document.getElementById('f-tema').value;
+  const tagsRaw   = document.getElementById('f-tags').value.trim();
+  const dif       = document.getElementById('f-dif').value;
+  if(!titulo||!enunciado||!tema){ toast('El título, enunciado y materia son obligatorios.','err'); return; }
+  const tags = tagsRaw ? tagsRaw.split(',').map(t=>t.trim()).filter(Boolean) : [tema];
+  const snap = await get(ref(db,'supuestos'));
+  const num  = 'S-'+String((snap.size||0)+1).padStart(3,'0');
+  const autorName = currentUser.displayName||currentUser.email;
+  await push(ref(db,'supuestos'),{
+    num, titulo, tema, enunciado, tags, dif,
+    estado:'pendiente', autorUid:currentUser.uid,
+    autorNombre:autorName, autorColor:colorFor(autorName),
+    autorAdmin: isAdmin,
+    fecha:fmtFecha(), ts:Date.now(), aportaciones:{}
+  });
+  await logActivity('supuesto', `${autorName} publicó: ${titulo}`);
+  ['f-titulo','f-enunciado','f-tags'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-tema').value='';
+  document.getElementById('f-dif').value='media';
+  toggleForm();
+  toast('Supuesto publicado ✓','ok');
+};
+
+window.enviarAportacion = async supKey => {
+  const ta    = document.getElementById('ta-'+supKey);
+  const texto = (ta?.value||'').trim();
+  if(!texto){ toast('Escribe tu aportación antes de enviar.','err'); return; }
+  const sup = datos.find(d=>d._key===supKey);
+  if(!sup) return;
+  const autorName = currentUser.displayName||currentUser.email;
+  const rt = replyTarget[supKey];
+  try {
+    if(rt){
+      await push(ref(db,`supuestos/${supKey}/aportaciones/${rt.aportKey}/replies`),{
+        texto, ts:Date.now(), autorUid:currentUser.uid,
+        autorNombre:autorName, autorColor:colorFor(autorName),
+        autorAdmin:isAdmin, hora:fmtHora()
+      });
+    } else {
+      await push(ref(db,`supuestos/${supKey}/aportaciones`),{
+        texto, ts:Date.now(), autorUid:currentUser.uid,
+        autorNombre:autorName, autorColor:colorFor(autorName),
+        autorAdmin:isAdmin, hora:fmtHora(), estado:'', replies:{}
+      });
+      if(sup.estado==='pendiente') await update(ref(db,`supuestos/${supKey}`),{estado:'debate'});
+    }
+    await logActivity('aportacion', `${autorName} aportó en: ${sup.titulo.slice(0,60)}`);
+    ta.value=''; ta.style.height='auto';
+    clearReply(supKey);
+    toast('Aportación publicada ✓','ok');
+  } catch(e){ toast('Error: '+e.message,'err'); }
+};
+
+window.setReplyTo = (supKey, aportKey, autorNombre) => {
+  replyTarget[supKey]={aportKey, autorNombre};
+  const hint=document.getElementById('reply-hint-'+supKey);
+  if(hint){
+    hint.innerHTML=`<span>↩ Respondiendo a <strong>${esc(autorNombre)}</strong></span><button class="cancel-reply" onclick="clearReply('${supKey}')">✕</button>`;
+    hint.classList.add('visible');
+    document.getElementById('ta-'+supKey)?.focus();
+  }
+};
+window.clearReply = supKey => {
+  replyTarget[supKey]=null;
+  document.getElementById('reply-hint-'+supKey)?.classList.remove('visible');
+};
+
+/* ADMIN: marcar calidad aportación */
+window.marcarAport = async (supKey, aportKey, estado) => {
+  if(!isAdmin){ toast('Solo el administrador puede valorar aportaciones','err'); return; }
+  await update(ref(db,`supuestos/${supKey}/aportaciones/${aportKey}`),{estado});
+  toast('Aportación valorada ✓','ok');
+};
+
+window.eliminarAport = async (supKey, aportKey) => {
+  if(!isAdmin){ toast('Solo el administrador puede eliminar aportaciones','err'); return; }
+  if(!confirm('¿Eliminar esta aportación?')) return;
+  await remove(ref(db,`supuestos/${supKey}/aportaciones/${aportKey}`));
+  toast('Aportación eliminada');
+};
+
+window.marcarEstado = async (supKey, estado) => {
+  await update(ref(db,`supuestos/${supKey}`),{estado});
+  toast('Estado actualizado ✓','ok');
+};
+
+window.eliminarSupuesto = async supKey => {
+  const sup=datos.find(d=>d._key===supKey);
+  if(!sup) return;
+  if(!isAdmin && sup.autorUid!==currentUser.uid){ toast('No tienes permiso para eliminar este supuesto','err'); return; }
+  if(!confirm('¿Eliminar este supuesto? Esta acción no se puede deshacer.')) return;
+  await remove(ref(db,`supuestos/${supKey}`));
+  await logActivity('eliminado', `Supuesto eliminado: ${sup.titulo.slice(0,60)}`);
+  toast('Supuesto eliminado');
+};
+
+window.compartirWhatsApp = supKey => {
+  const sup=datos.find(d=>d._key===supKey);
+  if(!sup) return;
+  const txt=`📋 *OpoSS · ${sup.num}*\n*${sup.titulo}*\n\n🏷️ _${sup.tema}_ · ${sup.estado==='resuelto'?'✅ Resuelto':'🔍 En debate'}\n\n${sup.enunciado.slice(0,300)}${sup.enunciado.length>300?'…':''}\n\n💬 ${sup.aportaciones.length} aportación${sup.aportaciones.length!==1?'es':''} del grupo. ¡Entra y participa en OpoSS!`;
+  window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+};
+
+window.resolverIA = async supKey => {
+  const sup=datos.find(d=>d._key===supKey);
+  if(!sup) return;
+  const btn=document.getElementById('btn-ia-'+supKey);
+  const iaDiv=document.getElementById('ia-'+supKey);
+  if(btn) btn.disabled=true;
+  iaDiv.innerHTML=`<div class="ia-block"><div class="ia-header"><span class="ia-badge">Claude IA</span><span class="ia-model">Analizando normativa SS vigente…</span></div><div class="ia-loading"><div class="ia-spinner"></div>Consultando LGSS, reglamentos, OM y jurisprudencia…</div></div>`;
+
+  const aportes=(sup.aportaciones||[]).map(a=>`- ${a.autorNombre}: ${a.texto}`).join('\n');
+  const prompt=`Eres un jurista experto en Seguridad Social española, especializado en preparación de opositores al Cuerpo Administrativo de la SS (nivel C1). Tu respuesta es la resolución oficial en una plataforma de estudio colaborativo.
+
+Resuelve el siguiente supuesto con MÁXIMO RIGOR NORMATIVO. Estructura obligatoria:
+
+**1. ANÁLISIS DEL SUPUESTO**
+Identifica: sujeto causante, régimen aplicable, hecho causante, elementos clave.
+
+**2. NORMATIVA APLICABLE**
+Cita artículos exactos de: LGSS (RDL 8/2015), reglamentos de desarrollo, órdenes ministeriales y circulares INSS vigentes. Si aplica RDL 9/2025 (permisos nacimiento), RDL 3/2026 (pensiones) o RD 126/2026 (SMI 2026), cítalos expresamente.
+
+**3. RESOLUCIÓN RAZONADA**
+Aplica la norma a los hechos. Si hay cálculos (base reguladora, cuantías, períodos), desarróllalos paso a paso. SMI 2026: 1.221€/mes. Bases mínimas cotización 2026 según Orden PJC/178/2025.
+
+**4. CUESTIONES CONTROVERTIDAS**
+Señala ambigüedades o puntos de discusión relevantes para el examen.
+
+**5. CONCLUSIÓN**
+Respuesta directa, precisa y clara.
+
+SUPUESTO: ${sup.titulo}
+MATERIA: ${sup.tema} | DIFICULTAD: ${sup.dif||'media'}
+ENUNCIADO:
+${sup.enunciado}
+${aportes?'\nAPORTACIONES PREVIAS:\n'+aportes:''}`;
+
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:4096, messages:[{role:'user',content:prompt}] })
+    });
+    const data=await res.json();
+    if(data.error) throw new Error(data.error.message);
+    const raw=data.content?.filter(b=>b.type==='text').map(b=>b.text).join('')||'';
+    const html=raw
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g,'<em>$1</em>')
+      .replace(/^#{1,3}\s(.+)$/gm,'<strong style="font-size:14px;display:block;margin-top:12px;color:var(--emerald)">$1</strong>')
+      .replace(/\n{2,}/g,'<br><br>').replace(/\n/g,'<br>');
+    await update(ref(db,`supuestos/${supKey}`),{ia:html,estado:'resuelto'});
+    await logActivity('supuesto',`Resolución IA generada para: ${sup.titulo.slice(0,60)}`);
+    toast('Resolución generada y guardada ✓','ok');
+  } catch(e){
+    iaDiv.innerHTML=`<div class="ia-block" style="border-color:var(--crimson-l);background:var(--crimson-l)"><div class="ia-header"><span class="ia-badge" style="background:var(--crimson)">Error</span></div><div class="ia-text" style="color:var(--crimson)">No se pudo conectar con Claude IA.<br><small>${e.message||''}</small></div></div>`;
+    if(btn) btn.disabled=false;
+  }
+};
+
+/* ══════════════════════════════════════════
+   RENDER
+══════════════════════════════════════════ */
+window.setFiltro = (btn, f) => {
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  btn.classList.add('on'); filtro=f; renderLista();
+};
+
+window.toggleCard = key => {
+  const body=document.getElementById('body-'+key);
+  const chev=document.getElementById('chev-'+key);
+  if(!body) return;
+  const isOpen=body.classList.contains('open');
+  body.classList.toggle('open',!isOpen);
+  chev.classList.toggle('open',!isOpen);
+};
+
+function updateStats(){
+  document.getElementById('st-total').textContent   = datos.length;
+  document.getElementById('st-aportes').textContent = datos.reduce((a,d)=>a+(d.aportaciones?.length||0),0);
+  document.getElementById('st-ia').textContent      = datos.filter(d=>d.ia).length;
+}
+
+function renderAportacion(ap, supKey){
+  const inits = initialsFor(ap.autorNombre);
+  const color  = ap.autorColor||colorFor(ap.autorNombre||'');
+  const canManage = isAdmin;
+  const replies = (ap.replies||[]).map(r=>`
+    <div class="reply-item">
+      <div class="reply-avatar" style="background:${r.autorColor||colorFor(r.autorNombre||'')}">${initialsFor(r.autorNombre)}</div>
+      <div>
+        <div class="reply-meta"><span class="reply-name">${esc(r.autorNombre)}</span>${r.autorAdmin?` <span style="font-size:10px;background:var(--admin-l);color:var(--admin);padding:1px 5px;border-radius:5px">Admin</span>`:''} · ${r.hora||''}</div>
+        <div class="reply-text">${esc(r.texto)}</div>
+      </div>
+    </div>`).join('');
+
+  return `
+    <div class="aport-item">
+      <div class="aport-avatar" style="background:${ap.autorAdmin?'linear-gradient(135deg,var(--admin),var(--admin-m))':color}">
+        ${inits}${ap.autorAdmin?'<span class="aport-crown">👑</span>':''}
+      </div>
+      <div class="aport-bubble">
+        <div class="aport-meta">
+          <span class="aport-name">${esc(ap.autorNombre)}</span>
+          ${ap.autorAdmin?'<span class="aport-admin-badge">Admin</span>':''}
+          <span class="aport-time">${ap.hora||''}</span>
+          ${ap.estado==='ok'?'<span class="aport-badge ab-ok">✓ Correcta</span>':ap.estado==='parcial'?'<span class="aport-badge ab-parcial">⚠ Parcial</span>':''}
+        </div>
+        <div class="aport-text ${ap.estado==='ok'?'is-ok':ap.estado==='parcial'?'is-parcial':''}">${esc(ap.texto)}</div>
+        <div class="aport-actions-row">
+          <button class="btn-tiny" onclick="setReplyTo('${supKey}','${ap._key}','${esc(ap.autorNombre)}')">↩ Responder</button>
+          ${canManage?`
+            <button class="btn-tiny ok" onclick="marcarAport('${supKey}','${ap._key}','ok')" title="Marcar correcta">✓ Correcta</button>
+            <button class="btn-tiny parcial" onclick="marcarAport('${supKey}','${ap._key}','parcial')" title="Marcar parcial">⚠ Parcial</button>
+            <button class="btn-tiny del" onclick="eliminarAport('${supKey}','${ap._key}')" title="Eliminar">🗑</button>
+          `:''}
+        </div>
+        ${replies?`<div class="replies-thread">${replies}</div>`:''}
+      </div>
+    </div>`;
+}
+
+window.renderLista = () => {
+  const busca=(document.getElementById('buscador')?.value||'').toLowerCase();
+  let vis=filtro==='todos'?datos:datos.filter(d=>d.estado===filtro);
+  if(busca) vis=vis.filter(d=>
+    (d.titulo||'').toLowerCase().includes(busca)||(d.tema||'').toLowerCase().includes(busca)||
+    (d.enunciado||'').toLowerCase().includes(busca)||(d.tags||[]).some(t=>(t||'').toLowerCase().includes(busca))
+  );
+  const lista=document.getElementById('lista');
+  if(!vis.length){ lista.innerHTML=`<div class="empty-state"><div class="big-icon">📭</div><p>No hay supuestos en esta categoría.<br>¡Sé el primero en proponer uno!</p></div>`; return; }
+
+  lista.innerHTML=vis.map(s=>{
+    const eClass=s.estado==='pendiente'?'pe-p':s.estado==='debate'?'pe-d':'pe-r';
+    const eLabel=s.estado==='pendiente'?'Pendiente':s.estado==='debate'?'En debate':'Resuelto';
+    const difLabel={basica:'🟢 Básica',media:'🟡 Media',alta:'🔴 Alta',examen:'⭐ Tipo examen'}[s.dif]||'';
+    const nAp=s.aportaciones?.length||0;
+    const canDelete=isAdmin||(s.autorUid===currentUser?.uid);
+    const aportes=(s.aportaciones||[]).map(ap=>renderAportacion(ap,s._key)).join('');
+
+    return `
+<article class="s-card" id="card-${s._key}" role="listitem">
+  <div class="s-head" onclick="toggleCard('${s._key}')">
+    <div class="s-head-main">
+      <div class="s-pills">
+        <span class="pill-num">${esc(s.num)}</span>
+        <span class="pill-estado ${eClass}">${eLabel}</span>
+        ${s.ia?'<span class="pill-estado pe-r">🤖 IA</span>':''}
+        ${s.autorAdmin?'<span class="pill-estado" style="background:var(--admin-l);color:var(--admin)">👑 Admin</span>':''}
+        ${difLabel?`<span class="pill-estado" style="background:var(--indigo-l);color:var(--indigo)">${difLabel}</span>`:''}
+      </div>
+      <div class="s-title">${esc(s.titulo)}</div>
+      <div class="s-meta">
+        <span class="meta-item">🏷️ ${esc(s.tema)}</span>
+        <span class="meta-item">👤 ${esc(s.autorNombre)}</span>
+        <span class="meta-item">📅 ${s.fecha||''}</span>
+        <span class="meta-item">💬 ${nAp} aportación${nAp!==1?'es':''}</span>
+      </div>
+    </div>
+    <div class="s-chevron" id="chev-${s._key}">▾</div>
+  </div>
+
+  <div class="s-body" id="body-${s._key}">
+    <div class="enunciado-block">
+      <div class="enunc-lbl">Enunciado</div>
+      <div class="enunc-txt">${esc(s.enunciado)}</div>
+    </div>
+    ${(s.tags||[]).length?`<div class="tags-row">${s.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div>`:''}
+    <div class="sep"></div>
+    <div class="thread-section">
+      <div class="thread-title">💬 Aportaciones del grupo (${nAp})</div>
+      ${aportes||`<p style="font-size:13px;color:var(--text-s);margin-bottom:14px">Aún no hay aportaciones. ¡Sé el primero en resolver este supuesto!</p>`}
+    </div>
+
+    <div class="compose-area">
+      <div class="compose-label">✏️ Tu aportación</div>
+      <div class="compose-reply-hint" id="reply-hint-${s._key}"></div>
+      <div class="compose-box">
+        <textarea id="ta-${s._key}" placeholder="Escribe tu resolución, duda, comentario o discrepancia normativa. Usa Ctrl+Enter para enviar." oninput="autoGrow(this)" onkeydown="handleKey(event,'${s._key}')"></textarea>
+        <div class="compose-footer">
+          <span class="char-count" id="cc-${s._key}">0 caracteres</span>
+          <button class="btn-send" onclick="enviarAportacion('${s._key}')">Enviar ↗</button>
+        </div>
+      </div>
+    </div>
+
+    ${s.ia?`
+    <div class="ia-section"><div class="ia-block" id="ia-${s._key}">
+      <div class="ia-header"><span class="ia-badge">Resolución oficial · Claude IA</span><span class="ia-model">Seguridad Social · LGSS · Normativa vigente 2026</span></div>
+      <div class="ia-text">${s.ia}</div>
+    </div></div>`:`<div class="ia-section"><div id="ia-${s._key}"></div></div>`}
+
+    <div class="card-actions-bar">
+      <button class="btn-action ${s.ia?'ia-active':''}" onclick="resolverIA('${s._key}')" id="btn-ia-${s._key}">
+        🤖 ${s.ia?'Regenerar IA':'Resolver con IA'}
+      </button>
+      ${isAdmin?`<button class="btn-action green" onclick="marcarEstado('${s._key}','resuelto')" ${s.estado==='resuelto'?'disabled':''}>✓ Marcar resuelto</button>`:''}
+      ${isAdmin?`<button class="btn-action green" onclick="marcarEstado('${s._key}','debate')" ${s.estado==='debate'?'disabled':''}>🔍 Abrir debate</button>`:''}
+      <button class="btn-action wa" onclick="compartirWhatsApp('${s._key}')">📲 WhatsApp</button>
+      ${canDelete?`<button class="btn-action danger" onclick="eliminarSupuesto('${s._key}')">🗑 Eliminar</button>`:''}
+    </div>
+  </div>
+</article>`;
+  }).join('');
+
+  // Char counters
+  vis.forEach(s=>{
+    const ta=document.getElementById('ta-'+s._key);
+    const cc=document.getElementById('cc-'+s._key);
+    if(ta&&cc) ta.addEventListener('input',()=>{ const n=ta.value.length; cc.textContent=n+' caracteres'; cc.classList.toggle('warn',n>1800); });
+  });
+};
+
+window.autoGrow = el => { el.style.height='auto'; el.style.height=el.scrollHeight+'px'; };
+window.handleKey = (e, supKey) => { if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ e.preventDefault(); enviarAportacion(supKey); } };
+
+// Enter en login/register
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter'){
+    if(document.getElementById('tab-login')?.classList.contains('on')) doLogin();
+    else if(document.getElementById('tab-register')?.classList.contains('on')) doRegister();
+  }
+});
+</script>
+</body>
+</html>
